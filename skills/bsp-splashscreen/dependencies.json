@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "features": [
+    "guidance",
+    "display-handoff"
+  ],
+  "platforms": [
+    {
+      "id": "linux-workflow",
+      "os": "linux",
+      "distribution": "any",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "architectures": [
+        "any"
+      ],
+      "applies_to": [
+        "guidance",
+        "display-handoff"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "hosts": [
+    {
+      "id": "qualified-private-display-boot-project",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "display-handoff"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "software": [
+    {
+      "id": "libdrm",
+      "kind": "library",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "display-handoff"
+      ],
+      "platforms": [
+        "linux-workflow"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "libdrm",
+        "source": "https://gitlab.freedesktop.org/mesa/drm",
+        "instructions": "dependency-notes.md"
+      }
+    },
+    {
+      "id": "c-toolchain",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "display-handoff"
+      ],
+      "platforms": [
+        "linux-workflow"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "target-matched-C-toolchain",
+        "source": "https://gcc.gnu.org/",
+        "instructions": "dependency-notes.md"
+      }
+    },
+    {
+      "id": "bitbake",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": false,
+      "applies_to": [
+        "display-handoff"
+      ],
+      "platforms": [
+        "linux-workflow"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "bitbake",
+        "source": "https://docs.yoctoproject.org/bitbake/",
+        "instructions": "dependency-notes.md"
+      }
+    }
+  ],
+  "skills": [],
+  "network": [],
+  "credentials": [],
+  "lockfiles": []
+}

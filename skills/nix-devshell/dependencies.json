@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "features": [
+    "guidance",
+    "project-devshell"
+  ],
+  "platforms": [
+    {
+      "id": "linux-workflow",
+      "os": "linux",
+      "distribution": "any",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "architectures": [
+        "any"
+      ],
+      "applies_to": [
+        "guidance",
+        "project-devshell"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "hosts": [
+    {
+      "id": "qualified-private-nix-project",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "project-devshell"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "software": [
+    {
+      "id": "nix",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "project-devshell"
+      ],
+      "platforms": [
+        "linux-workflow"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "nix",
+        "source": "https://nixos.org/",
+        "instructions": "dependency-notes.md"
+      }
+    },
+    {
+      "id": "nixpkgs",
+      "kind": "library",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "project-devshell"
+      ],
+      "platforms": [
+        "linux-workflow"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "project-locked-nixpkgs",
+        "source": "https://github.com/NixOS/nixpkgs",
+        "instructions": "dependency-notes.md"
+      }
+    }
+  ],
+  "skills": [],
+  "network": [],
+  "credentials": [],
+  "lockfiles": []
+}

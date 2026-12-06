@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "features": [
+    "guidance",
+    "sdk-integration-guidance"
+  ],
+  "platforms": [
+    {
+      "id": "project-selected-host",
+      "os": "any",
+      "distribution": "any",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "architectures": [
+        "any"
+      ],
+      "applies_to": [
+        "guidance",
+        "sdk-integration-guidance"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "hosts": [
+    {
+      "id": "qualified-private-project",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "sdk-integration-guidance"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "software": [
+    {
+      "id": "nodejs",
+      "kind": "runtime",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": false,
+      "applies_to": [
+        "sdk-integration-guidance"
+      ],
+      "platforms": [
+        "project-selected-host"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "node",
+        "source": "https://nodejs.org/",
+        "instructions": "dependency-notes.md"
+      }
+    },
+    {
+      "id": "cursor-typescript-sdk",
+      "kind": "library",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": false,
+      "applies_to": [
+        "sdk-integration-guidance"
+      ],
+      "platforms": [
+        "project-selected-host"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "@cursor/sdk",
+        "source": "https://cursor.com/docs",
+        "instructions": "dependency-notes.md"
+      }
+    },
+    {
+      "id": "python3",
+      "kind": "runtime",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": false,
+      "applies_to": [
+        "sdk-integration-guidance"
+      ],
+      "platforms": [
+        "project-selected-host"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "python3",
+        "source": "https://www.python.org/",
+        "instructions": "dependency-notes.md"
+      }
+    },
+    {
+      "id": "cursor-python-sdk",
+      "kind": "library",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": false,
+      "applies_to": [
+        "sdk-integration-guidance"
+      ],
+      "platforms": [
+        "project-selected-host"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "cursor-sdk",
+        "source": "https://cursor.com/docs",
+        "instructions": "dependency-notes.md"
+      }
+    }
+  ],
+  "skills": [],
+  "network": [],
+  "credentials": [],
+  "lockfiles": []
+}

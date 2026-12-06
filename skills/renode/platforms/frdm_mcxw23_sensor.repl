@@ -1,0 +1,171 @@
+// FRDM-MCXW23 / MCXW236 — dts2repl + nxp,mcx overlay.
+// Do not Tag over flash @ 0 (hides VTOR). Proof class: renode.
+
+SCG0CSR_CLK_SPOOF: Python.PythonPeripheral @ sysbus 0x4008F010
+    size: 0x4
+    initable: true
+    script: '''
+if request.IsInit: tick = False
+if request.IsRead: request.Value = 0x3000000 if tick else 0x2000000; tick = not tick
+'''
+
+flash0: Memory.MappedMemory @ sysbus 0x0
+    size: 0xfe000
+
+bootrom: Memory.MappedMemory @ sysbus 0x3000000
+    size: 0x40000
+
+bootrom_ns: Memory.MappedMemory @ sysbus 0x13000000
+    size: 0x40000
+
+sramx: Memory.MappedMemory @ sysbus 0x4000000
+    size: 0x4000
+
+sram0: Memory.MappedMemory @ sysbus 0x20004000
+    size: 0x1c000
+
+nvic0: IRQControllers.NVIC @ {
+    sysbus new Bus.BusPointRegistration { address: 0xe000e000; cpu: cpu0 }
+}
+    -> cpu0@0
+
+cpu0: CPU.CortexM @ sysbus
+    cpuType: "cortex-m33"
+    nvic: nvic0
+    numberOfMPURegions: 16
+    enableTrustZone: false
+
+syscon: Python.PythonPeripheral @ {
+        sysbus 0x40000000;
+        sysbus 0x50000000
+    }
+    size: 0x1000
+    initable: true
+    filename: "scripts/pydev/mcxw23_syscon.py"
+
+ctimer0: Timers.LPC_CTimer @ sysbus 0x40008000
+    -> nvic0@10
+
+ctimer1: Timers.LPC_CTimer @ sysbus 0x40009000
+    -> nvic0@11
+
+ctimer2: Timers.LPC_CTimer @ sysbus 0x40028000
+    -> nvic0@36
+
+ctimer3: Timers.LPC_CTimer @ sysbus 0x40029000
+    -> nvic0@13
+
+ctimer4: Timers.LPC_CTimer @ sysbus 0x4002a000
+    -> nvic0@37
+
+ostimer: Timers.NXP_OsTimer @ sysbus 0x4002d000
+    frequency: 1000000
+    -> nvic0@38
+
+iap: Python.PythonPeripheral @ sysbus 0x40034000
+    size: 0x1000
+    initable: true
+    filename: "scripts/pydev/flipflop.py"
+
+trng: Python.PythonPeripheral @ {
+        sysbus 0x4003a000;
+        sysbus 0x5003a000
+    }
+    size: 0x1000
+    initable: true
+    filename: "scripts/pydev/mcxw23_trng.py"
+
+flexcomm0: UART.LPC_USART @ {
+        sysbus 0x40086000;
+        sysbus 0x50086000
+    }
+    -> nvic0@14
+
+flexcomm1: Python.PythonPeripheral @ {
+        sysbus 0x40087000;
+        sysbus 0x50087000
+    }
+    size: 0x1000
+    initable: true
+    filename: "scripts/pydev/mcxw23_flexcomm_i2c.py"
+
+anactrl: Python.PythonPeripheral @ {
+        sysbus 0x40013000;
+        sysbus 0x50013000
+    }
+    size: 0x1000
+    initable: true
+    filename: "scripts/pydev/mcxw23_anactrl.py"
+
+pmc: Python.PythonPeripheral @ {
+        sysbus 0x40020000;
+        sysbus 0x50020000
+    }
+    size: 0x200
+    initable: true
+    filename: "scripts/pydev/mcxw23_pmc.py"
+
+radio: Python.PythonPeripheral @ sysbus 0x400B0000
+    size: 0x400
+    initable: true
+    filename: "scripts/pydev/mcxw23_radio.py"
+
+radio_phy: Python.PythonPeripheral @ sysbus 0x400B0400
+    size: 0x400
+    initable: true
+    filename: "scripts/pydev/mcxw23_radio_phy.py"
+
+radio_ram: Memory.MappedMemory @ sysbus 0x400B0800
+    size: 0xF800
+
+nbu_info: Memory.MappedMemory @ sysbus 0x100000
+    size: 0x10000
+
+iocon: Memory.MappedMemory @ sysbus 0x40001000
+    size: 0x1000
+
+pint: Memory.MappedMemory @ sysbus 0x40004000
+    size: 0x1000
+
+gpio: Python.PythonPeripheral @ {
+        sysbus 0x4008c000;
+        sysbus 0x5008c000
+    }
+    size: 0x3000
+    initable: true
+    filename: "scripts/pydev/mcxw23_lpc_gpio.py"
+
+gint0: Memory.MappedMemory @ sysbus 0x40002000
+    size: 0x1000
+
+dwt: Miscellaneous.DWT @ sysbus 0xE0001000
+    frequency: 1000000
+
+flexcomm2: Python.PythonPeripheral @ {
+        sysbus 0x40088000;
+        sysbus 0x50088000
+    }
+    size: 0x1000
+    initable: true
+    filename: "scripts/pydev/mcxw23_flexcomm_spi.py"
+
+// Companion ICAN so TCAN TXBAR can FrameSent onto CreateCANHub.
+// Unused hole in the MCXW23 map; not silicon.
+tcan_wire: CAN.NXP_FlexCAN @ sysbus 0x401E0000
+    numberOfMessageBuffers: 96
+    enhancedRxFifoSize: 20
+    -> nvic0@60
+
+sysbus:
+    init:
+        Tag <0x40090040 0x4> "SRAMCTL_ACK" 0x80000000
+        Tag <0x4008F300 0x4> "FIRCCSR_VALID" 0x81000000
+        Tag <0x4008F200 0x4> "SIRCCSR_VALID" 0x1000000
+        Tag <0x4008F600 0x4> "SPLLCSR_VALID" 0x1000000
+        Tag <0x4000c000 0x1000> "wwdt0"
+        Tag <0x4002c000 0x1000> "rtc"
+        Tag <0x40082000 0x1000> "dma0"
+        Tag <0x40085000 0x1000> "sc_timer"
+        Tag <0x400a7000 0x1000> "dma1"
+        Tag <0x4000d000 0x100> "mrt0"
+        Tag <0x400B0440 0x4> "PHY_FIFO_DONE" 0x1

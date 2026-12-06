@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "features": [
+    "guidance",
+    "geometry-intake"
+  ],
+  "platforms": [
+    {
+      "id": "linux-workflow",
+      "os": "linux",
+      "distribution": "any",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "architectures": [
+        "any"
+      ],
+      "applies_to": [
+        "guidance",
+        "geometry-intake"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "hosts": [
+    {
+      "id": "qualified-private-enclosure-intake",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "geometry-intake"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "software": [
+    {
+      "id": "freecad",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "geometry-intake"
+      ],
+      "platforms": [
+        "linux-workflow"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "FreeCAD",
+        "source": "https://www.freecad.org/",
+        "instructions": "dependency-notes.md"
+      }
+    },
+    {
+      "id": "openscad",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "geometry-intake"
+      ],
+      "platforms": [
+        "linux-workflow"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "openscad",
+        "source": "https://openscad.org/",
+        "instructions": "dependency-notes.md"
+      }
+    },
+    {
+      "id": "python3",
+      "kind": "runtime",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "geometry-intake"
+      ],
+      "platforms": [
+        "linux-workflow"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "python3",
+        "source": "https://www.python.org/",
+        "instructions": "dependency-notes.md"
+      }
+    },
+    {
+      "id": "xvfb",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": false,
+      "applies_to": [
+        "geometry-intake"
+      ],
+      "platforms": [
+        "linux-workflow"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "xvfb",
+        "source": "https://www.x.org/",
+        "instructions": "dependency-notes.md"
+      }
+    }
+  ],
+  "skills": [],
+  "network": [],
+  "credentials": [],
+  "lockfiles": []
+}

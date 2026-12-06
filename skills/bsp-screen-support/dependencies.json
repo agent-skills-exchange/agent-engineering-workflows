@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "features": [
+    "guidance",
+    "display-bringup"
+  ],
+  "platforms": [
+    {
+      "id": "instruction-only",
+      "os": "any",
+      "distribution": "any",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "architectures": [
+        "any"
+      ],
+      "applies_to": [
+        "guidance",
+        "display-bringup"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "hosts": [
+    {
+      "id": "qualified-private-display-bsp-lab",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "display-bringup"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "software": [
+    {
+      "id": "evtest",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "display-bringup"
+      ],
+      "platforms": [
+        "instruction-only"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "evtest",
+        "source": "https://gitlab.freedesktop.org/libevdev/evtest",
+        "instructions": "dependency-notes.md"
+      }
+    }
+  ],
+  "skills": [],
+  "network": [],
+  "credentials": [],
+  "lockfiles": []
+}

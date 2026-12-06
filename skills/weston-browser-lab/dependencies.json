@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "features": [
+    "guidance",
+    "linux-input-lab"
+  ],
+  "platforms": [
+    {
+      "id": "linux-lab",
+      "os": "linux",
+      "distribution": "any",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "architectures": [
+        "any"
+      ],
+      "applies_to": [
+        "guidance",
+        "linux-input-lab"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "hosts": [
+    {
+      "id": "qualified-private-development-kiosk",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "linux-input-lab"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "software": [
+    {
+      "id": "python3",
+      "kind": "runtime",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "linux-input-lab"
+      ],
+      "platforms": [
+        "linux-lab"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "python3",
+        "source": "https://www.python.org/",
+        "instructions": "dependency-notes.md"
+      }
+    },
+    {
+      "id": "udev",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "linux-input-lab"
+      ],
+      "platforms": [
+        "linux-lab"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "udevadm",
+        "source": "https://www.freedesktop.org/software/systemd/man/latest/udevadm.html",
+        "instructions": "dependency-notes.md"
+      }
+    },
+    {
+      "id": "uinput",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "linux-input-lab"
+      ],
+      "platforms": [
+        "linux-lab"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "Linux-kernel-uinput",
+        "source": "https://www.kernel.org/",
+        "instructions": "dependency-notes.md"
+      }
+    },
+    {
+      "id": "weston",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "linux-input-lab"
+      ],
+      "platforms": [
+        "linux-lab"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "weston",
+        "source": "https://wayland.pages.freedesktop.org/weston/",
+        "instructions": "dependency-notes.md"
+      }
+    },
+    {
+      "id": "evtest",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": false,
+      "applies_to": [
+        "linux-input-lab"
+      ],
+      "platforms": [
+        "linux-lab"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "evtest",
+        "source": "https://gitlab.freedesktop.org/libevdev/evtest",
+        "instructions": "dependency-notes.md"
+      }
+    }
+  ],
+  "skills": [],
+  "network": [],
+  "credentials": [],
+  "lockfiles": []
+}

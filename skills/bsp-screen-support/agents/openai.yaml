@@ -1,0 +1,4 @@
+interface:
+  display_name: "BSP Screen Support"
+  short_description: "Reusable embedded Linux panel profiles and rotation defaults"
+  default_prompt: "Create or update a reusable BSP panel profile and validate it on the target display."

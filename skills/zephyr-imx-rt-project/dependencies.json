@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "features": [
+    "guidance",
+    "zephyr-project-workflow",
+    "bt-host-simulation"
+  ],
+  "platforms": [
+    {
+      "id": "linux-lab",
+      "os": "linux",
+      "distribution": "any",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "architectures": [
+        "any"
+      ],
+      "applies_to": [
+        "guidance",
+        "zephyr-project-workflow",
+        "bt-host-simulation"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "hosts": [
+    {
+      "id": "qualified-private-zephyr-project",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "zephyr-project-workflow",
+        "bt-host-simulation"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "software": [
+    {
+      "id": "west",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "zephyr-project-workflow",
+        "bt-host-simulation"
+      ],
+      "platforms": [
+        "linux-lab"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "west",
+        "source": "https://docs.zephyrproject.org/latest/develop/west/",
+        "instructions": "dependency-notes.md"
+      }
+    },
+    {
+      "id": "cmake",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "zephyr-project-workflow",
+        "bt-host-simulation"
+      ],
+      "platforms": [
+        "linux-lab"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "cmake",
+        "source": "https://cmake.org/",
+        "instructions": "dependency-notes.md"
+      }
+    },
+    {
+      "id": "ninja",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "zephyr-project-workflow",
+        "bt-host-simulation"
+      ],
+      "platforms": [
+        "linux-lab"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "ninja",
+        "source": "https://ninja-build.org/",
+        "instructions": "dependency-notes.md"
+      }
+    },
+    {
+      "id": "zephyr-sdk",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "zephyr-project-workflow",
+        "bt-host-simulation"
+      ],
+      "platforms": [
+        "linux-lab"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "zephyr-sdk",
+        "source": "https://github.com/zephyrproject-rtos/sdk-ng",
+        "instructions": "dependency-notes.md"
+      }
+    },
+    {
+      "id": "babblesim",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": false,
+      "applies_to": [
+        "zephyr-project-workflow",
+        "bt-host-simulation"
+      ],
+      "platforms": [
+        "linux-lab"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "BabbleSim",
+        "source": "https://docs.zephyrproject.org/latest/develop/test/bsim.html",
+        "instructions": "dependency-notes.md"
+      }
+    },
+    {
+      "id": "nrf-connect-sdk",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": false,
+      "applies_to": [
+        "zephyr-project-workflow",
+        "bt-host-simulation"
+      ],
+      "platforms": [
+        "linux-lab"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "nRF-Connect-SDK",
+        "source": "https://github.com/nrfconnect/sdk-nrf",
+        "instructions": "dependency-notes.md"
+      }
+    }
+  ],
+  "skills": [],
+  "network": [],
+  "credentials": [],
+  "lockfiles": []
+}

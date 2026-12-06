@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "features": [
+    "guidance",
+    "provider-integration-guidance"
+  ],
+  "platforms": [
+    {
+      "id": "linux-workflow",
+      "os": "linux",
+      "distribution": "any",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "architectures": [
+        "any"
+      ],
+      "applies_to": [
+        "guidance",
+        "provider-integration-guidance"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "hosts": [
+    {
+      "id": "qualified-private-project",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "provider-integration-guidance"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "software": [],
+  "skills": [],
+  "network": [
+    {
+      "id": "mux-api",
+      "required": false,
+      "applies_to": [
+        "provider-integration-guidance"
+      ],
+      "destination": "https://api.mux.com",
+      "purpose": "Separately approved provider operations; not used by source tests."
+    }
+  ],
+  "credentials": [],
+  "lockfiles": []
+}

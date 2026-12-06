@@ -1,0 +1,82 @@
+{
+  "format": "agent-skill-collection-v1",
+  "status": "source-index",
+  "skills": {
+    "cannelloni": {
+      "manifest": "skills/cannelloni/dependencies.json"
+    },
+    "android-aosp-ci": {
+      "manifest": "skills/android-aosp-ci/dependencies.json"
+    },
+    "embedded-boot-profiling": {
+      "manifest": "skills/embedded-boot-profiling/dependencies.json"
+    },
+    "imx-low-power-core": {
+      "manifest": "skills/imx-low-power-core/dependencies.json"
+    },
+    "mcu-low-power": {
+      "manifest": "skills/mcu-low-power/dependencies.json"
+    },
+    "u-boot": {
+      "manifest": "skills/u-boot/dependencies.json"
+    },
+    "bsp-screen-support": {
+      "manifest": "skills/bsp-screen-support/dependencies.json"
+    },
+    "lmp-board-bringup": {
+      "manifest": "skills/lmp-board-bringup/dependencies.json"
+    },
+    "embedded-engineer": {
+      "manifest": "skills/embedded-engineer/dependencies.json"
+    },
+    "bus-pirate-lab": {
+      "manifest": "skills/bus-pirate-lab/dependencies.json"
+    },
+    "zephyr-systemview-jlink": {
+      "manifest": "skills/zephyr-systemview-jlink/dependencies.json"
+    },
+    "zephyr-imx-rt-project": {
+      "manifest": "skills/zephyr-imx-rt-project/dependencies.json"
+    },
+    "renode": {
+      "manifest": "skills/renode/dependencies.json"
+    },
+    "board-intake": {
+      "manifest": "skills/board-intake/dependencies.json"
+    },
+    "bsp-splashscreen": {
+      "manifest": "skills/bsp-splashscreen/dependencies.json"
+    },
+    "nix-devshell": {
+      "manifest": "skills/nix-devshell/dependencies.json"
+    },
+    "audio-testing": {
+      "manifest": "skills/audio-testing/dependencies.json"
+    },
+    "video-streaming": {
+      "manifest": "skills/video-streaming/dependencies.json"
+    },
+    "cursor-sdk": {
+      "manifest": "skills/cursor-sdk/dependencies.json"
+    },
+    "godot": {
+      "manifest": "skills/godot/dependencies.json"
+    },
+    "mobile-app-release": {
+      "manifest": "skills/mobile-app-release/dependencies.json"
+    },
+    "android-flutter-lab": {
+      "manifest": "skills/android-flutter-lab/dependencies.json"
+    },
+    "usb-hardware-tracing": {
+      "manifest": "skills/usb-hardware-tracing/dependencies.json"
+    },
+    "weston-browser-lab": {
+      "manifest": "skills/weston-browser-lab/dependencies.json"
+    }
+  },
+  "development": {
+    "python": ">=3.11",
+    "dependencies": "requirements-test.txt (hash-pinned NumPy for genuine WAV tests)"
+  }
+}

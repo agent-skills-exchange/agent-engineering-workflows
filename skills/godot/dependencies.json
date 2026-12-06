@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "features": [
+    "guidance",
+    "engine-project-guidance"
+  ],
+  "platforms": [
+    {
+      "id": "project-selected-host",
+      "os": "any",
+      "distribution": "any",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "architectures": [
+        "any"
+      ],
+      "applies_to": [
+        "guidance",
+        "engine-project-guidance"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "hosts": [
+    {
+      "id": "qualified-private-project",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "engine-project-guidance"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "software": [
+    {
+      "id": "godot",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "engine-project-guidance"
+      ],
+      "platforms": [
+        "project-selected-host"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "godot",
+        "source": "https://godotengine.org/",
+        "instructions": "dependency-notes.md"
+      }
+    },
+    {
+      "id": "godot-cpp",
+      "kind": "library",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": false,
+      "applies_to": [
+        "engine-project-guidance"
+      ],
+      "platforms": [
+        "project-selected-host"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "godot-cpp",
+        "source": "https://github.com/godotengine/godot-cpp",
+        "instructions": "dependency-notes.md"
+      }
+    },
+    {
+      "id": "scons",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": false,
+      "applies_to": [
+        "engine-project-guidance"
+      ],
+      "platforms": [
+        "project-selected-host"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "scons",
+        "source": "https://scons.org/",
+        "instructions": "dependency-notes.md"
+      }
+    }
+  ],
+  "skills": [],
+  "network": [],
+  "credentials": [],
+  "lockfiles": []
+}

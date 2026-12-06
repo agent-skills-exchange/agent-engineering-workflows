@@ -1,0 +1,4 @@
+interface:
+  display_name: "Embedded Boot Profiling"
+  short_description: "Measure boot milestones and rank improvements by risk"
+  default_prompt: "Profile this embedded Linux boot, preserve an evidence baseline, and rank improvements by risk."

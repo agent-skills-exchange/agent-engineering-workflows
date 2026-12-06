@@ -1,0 +1,4 @@
+interface:
+  display_name: "Weston Browser Lab"
+  short_description: "Board-native touch injection and screenshots"
+  default_prompt: "Use $weston-browser-lab to inspect and control a Weston browser kiosk from its deployed board configuration."

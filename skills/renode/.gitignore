@@ -1,0 +1,9 @@
+# Local Renode / Robot run artefacts (do not commit)
+*.save
+log.html
+report.html
+robot_output.xml
+logs/
+model-logs/
+snapshots/
+gemba-*.md

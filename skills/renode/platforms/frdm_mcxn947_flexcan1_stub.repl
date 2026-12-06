@@ -1,0 +1,17 @@
+// Halted FlexCAN1 peer at the FRDM-MCXN947 southbound address (0x400d8000).
+// Not a full 947 SoC — ICAN endpoint for CreateCANHub vs TCAN tcan_wire.
+nvic0: IRQControllers.NVIC @ sysbus 0xE000E000
+    IRQ -> cpu0@0
+
+cpu0: CPU.CortexM @ sysbus
+    cpuType: "cortex-m33"
+    nvic: nvic0
+    numberOfMPURegions: 16
+
+sram0: Memory.MappedMemory @ sysbus 0x20000000
+    size: 0x1000
+
+flexcan1: CAN.NXP_FlexCAN @ sysbus 0x400d8000
+    numberOfMessageBuffers: 96
+    enhancedRxFifoSize: 20
+    -> nvic0@63

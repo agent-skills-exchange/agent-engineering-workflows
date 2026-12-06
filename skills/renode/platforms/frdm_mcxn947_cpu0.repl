@@ -1,0 +1,126 @@
+// FRDM-MCXN947 CPU0 — enough for Zephyr console + FlexCAN0/1.
+// Proof class: renode. Dual-map S/NS APB (0x5xxx / 0x4xxx).
+
+flash: Memory.MappedMemory @ {
+        sysbus 0x10000000;
+        sysbus 0x0
+    }
+    size: 0x200000
+
+sramx: Memory.MappedMemory @ {
+        sysbus 0x14000000;
+        sysbus 0x04000000
+    }
+    size: 0x18000
+
+sram0: Memory.MappedMemory @ {
+        sysbus 0x30000000;
+        sysbus 0x20000000
+    }
+    size: 0x50000
+
+sramg: Memory.MappedMemory @ {
+        sysbus 0x30050000;
+        sysbus 0x20050000
+    }
+    size: 0x10000
+
+sramh: Memory.MappedMemory @ {
+        sysbus 0x30060000;
+        sysbus 0x20060000
+    }
+    size: 0x8000
+
+nvic0: IRQControllers.NVIC @ {
+    sysbus new Bus.BusPointRegistration { address: 0xe000e000; cpu: cpu0 }
+}
+    -> cpu0@0
+
+cpu0: CPU.CortexM @ sysbus
+    cpuType: "cortex-m33"
+    nvic: nvic0
+    numberOfMPURegions: 16
+    enableTrustZone: false
+
+syscon: Python.PythonPeripheral @ {
+        sysbus 0x50000000;
+        sysbus 0x40000000
+    }
+    size: 0x1000
+    initable: true
+    filename: "scripts/pydev/mcxn947_syscon.py"
+
+scg0: Python.PythonPeripheral @ {
+        sysbus 0x50044000;
+        sysbus 0x40044000
+    }
+    size: 0x1000
+    initable: true
+    filename: "scripts/pydev/mcxn947_scg.py"
+
+spc0: Python.PythonPeripheral @ {
+        sysbus 0x50045000;
+        sysbus 0x40045000
+    }
+    size: 0x1000
+    initable: true
+    filename: "scripts/pydev/mcxn947_spc.py"
+
+fmu0: Memory.MappedMemory @ {
+        sysbus 0x50043000;
+        sysbus 0x40043000
+    }
+    size: 0x1000
+
+gpio0: Python.PythonPeripheral @ {
+        sysbus 0x40096000;
+        sysbus 0x50096000
+    }
+    size: 0x1000
+    initable: true
+    filename: "scripts/pydev/mcxn947_gpio0.py"
+
+porta: Memory.MappedMemory @ {
+        sysbus 0x40042000;
+        sysbus 0x50042000
+    }
+    size: 0x1000
+
+lpuart4: UART.NXP_LPUART @ {
+        sysbus 0x500b4000;
+        sysbus 0x400b4000
+    }
+    IRQ -> nvic0@39
+
+lpflexcomm4: Python.PythonPeripheral @ {
+        sysbus 0x500b4f00;
+        sysbus 0x400b4f00
+    }
+    size: 0x100
+    initable: true
+    filename: "scripts/pydev/mcxn947_lpflexcomm.py"
+
+flexcan0: CAN.NXP_FlexCAN @ {
+        sysbus 0x500d4000;
+        sysbus 0x400d4000
+    }
+    numberOfMessageBuffers: 96
+    enhancedRxFifoSize: 20
+    -> nvic0@62
+
+flexcan1: CAN.NXP_FlexCAN @ {
+        sysbus 0x500d8000;
+        sysbus 0x400d8000
+    }
+    numberOfMessageBuffers: 96
+    enhancedRxFifoSize: 20
+    -> nvic0@63
+
+ctimer0: Timers.LPC_CTimer @ {
+        sysbus 0x5000c000;
+        sysbus 0x4000c000
+    }
+    -> nvic0@31
+
+dwt: Miscellaneous.DWT @ sysbus 0xE0001000
+    frequency: 150000000

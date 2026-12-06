@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "features": [
+    "guidance",
+    "can-over-ip"
+  ],
+  "platforms": [
+    {
+      "id": "linux-lab",
+      "os": "linux",
+      "distribution": "any",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "architectures": [
+        "any"
+      ],
+      "applies_to": [
+        "guidance",
+        "can-over-ip"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "hosts": [
+    {
+      "id": "qualified-private-socketcan-lab",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "can-over-ip"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "software": [
+    {
+      "id": "cannelloni",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "can-over-ip"
+      ],
+      "platforms": [
+        "linux-lab"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "cannelloni",
+        "source": "https://github.com/mguentner/cannelloni",
+        "instructions": "dependency-notes.md"
+      }
+    },
+    {
+      "id": "iproute2",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "can-over-ip"
+      ],
+      "platforms": [
+        "linux-lab"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "iproute2",
+        "source": "https://www.kernel.org/pub/linux/utils/net/iproute2/",
+        "instructions": "dependency-notes.md"
+      }
+    }
+  ],
+  "skills": [],
+  "network": [],
+  "credentials": [],
+  "lockfiles": []
+}

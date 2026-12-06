@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "features": ["guidance", "lmp-bringup"],
+  "platforms": [{"id": "instruction-only", "os": "any", "distribution": "any",
+    "version": {"scheme": "none", "constraint": ""}, "architectures": ["any"],
+    "applies_to": ["guidance", "lmp-bringup"],
+    "support": {"status": "declared", "evidence": []}}],
+  "hosts": [{"id": "qualified-private-lmp-board-lab",
+    "version": {"scheme": "none", "constraint": ""}, "required": true,
+    "applies_to": ["lmp-bringup"], "support": {"status": "declared", "evidence": []}}],
+  "software": [
+    {"id": "uuu", "kind": "tool", "version": {"scheme": "none", "constraint": ""},
+     "required": true, "applies_to": ["lmp-bringup"], "platforms": ["instruction-only"],
+     "installation": {"method": "preinstalled", "package": "matched-target-mfgtools-uuu",
+      "source": "https://github.com/nxp-imx/mfgtools", "instructions": "dependency-notes.md"}},
+    {"id": "fioctl", "kind": "tool", "version": {"scheme": "none", "constraint": ""},
+     "required": true, "applies_to": ["lmp-bringup"], "platforms": ["instruction-only"],
+     "installation": {"method": "preinstalled", "package": "fioctl",
+      "source": "https://github.com/foundriesio/fioctl", "instructions": "dependency-notes.md"}},
+    {"id": "fastboot", "kind": "tool", "version": {"scheme": "none", "constraint": ""},
+     "required": false, "applies_to": ["lmp-bringup"], "platforms": ["instruction-only"],
+     "installation": {"method": "preinstalled", "package": "fastboot",
+      "source": "https://android.googlesource.com/platform/system/core/", "instructions": "dependency-notes.md"}},
+    {"id": "kas", "kind": "tool", "version": {"scheme": "none", "constraint": ""},
+     "required": false, "applies_to": ["lmp-bringup"], "platforms": ["instruction-only"],
+     "installation": {"method": "preinstalled", "package": "kas",
+      "source": "https://kas.readthedocs.io/", "instructions": "dependency-notes.md"}}
+  ],
+  "skills": [], "network": [], "credentials": [], "lockfiles": []
+}

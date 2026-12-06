@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "features": [
+    "guidance",
+    "linux-usbmon-guidance"
+  ],
+  "platforms": [
+    {
+      "id": "linux-lab",
+      "os": "linux",
+      "distribution": "any",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "architectures": [
+        "any"
+      ],
+      "applies_to": [
+        "guidance",
+        "linux-usbmon-guidance"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "hosts": [
+    {
+      "id": "qualified-private-lab",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "linux-usbmon-guidance"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "software": [
+    {
+      "id": "usbmon",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "linux-usbmon-guidance"
+      ],
+      "platforms": [
+        "linux-lab"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "Linux-kernel-usbmon",
+        "source": "https://www.kernel.org/",
+        "instructions": "dependency-notes.md"
+      }
+    },
+    {
+      "id": "tcpdump",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": false,
+      "applies_to": [
+        "linux-usbmon-guidance"
+      ],
+      "platforms": [
+        "linux-lab"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "tcpdump",
+        "source": "https://www.tcpdump.org/",
+        "instructions": "dependency-notes.md"
+      }
+    },
+    {
+      "id": "libpcap",
+      "kind": "library",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "linux-usbmon-guidance"
+      ],
+      "platforms": [
+        "linux-lab"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "libpcap",
+        "source": "https://www.tcpdump.org/",
+        "instructions": "dependency-notes.md"
+      }
+    },
+    {
+      "id": "coreutils",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "linux-usbmon-guidance"
+      ],
+      "platforms": [
+        "linux-lab"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "timeout",
+        "source": "https://www.gnu.org/software/coreutils/",
+        "instructions": "dependency-notes.md"
+      }
+    }
+  ],
+  "skills": [],
+  "network": [],
+  "credentials": [],
+  "lockfiles": []
+}

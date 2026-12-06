@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "features": [
+    "guidance",
+    "store-release-guidance"
+  ],
+  "platforms": [
+    {
+      "id": "project-selected-host",
+      "os": "any",
+      "distribution": "any",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "architectures": [
+        "any"
+      ],
+      "applies_to": [
+        "guidance",
+        "store-release-guidance"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "hosts": [
+    {
+      "id": "qualified-private-project",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "store-release-guidance"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "software": [
+    {
+      "id": "flutter",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "store-release-guidance"
+      ],
+      "platforms": [
+        "project-selected-host"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "flutter",
+        "source": "https://flutter.dev/",
+        "instructions": "dependency-notes.md"
+      }
+    },
+    {
+      "id": "xcode",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": false,
+      "applies_to": [
+        "store-release-guidance"
+      ],
+      "platforms": [
+        "project-selected-host"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "Xcode",
+        "source": "https://developer.apple.com/xcode/",
+        "instructions": "dependency-notes.md"
+      }
+    },
+    {
+      "id": "android-sdk",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": false,
+      "applies_to": [
+        "store-release-guidance"
+      ],
+      "platforms": [
+        "project-selected-host"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "Android-SDK",
+        "source": "https://developer.android.com/",
+        "instructions": "dependency-notes.md"
+      }
+    }
+  ],
+  "skills": [],
+  "network": [],
+  "credentials": [],
+  "lockfiles": []
+}

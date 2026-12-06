@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "features": [
+    "guidance",
+    "offline-wav-assembly"
+  ],
+  "platforms": [
+    {
+      "id": "linux-workflow",
+      "os": "linux",
+      "distribution": "any",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "architectures": [
+        "any"
+      ],
+      "applies_to": [
+        "guidance",
+        "offline-wav-assembly"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "hosts": [
+    {
+      "id": "qualified-private-project",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "offline-wav-assembly"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "software": [
+    {
+      "id": "python3",
+      "kind": "runtime",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "offline-wav-assembly"
+      ],
+      "platforms": [
+        "linux-workflow"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "python3",
+        "source": "https://www.python.org/",
+        "instructions": "dependency-notes.md"
+      }
+    },
+    {
+      "id": "numpy",
+      "kind": "library",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "offline-wav-assembly"
+      ],
+      "platforms": [
+        "linux-workflow"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "numpy",
+        "source": "https://numpy.org/",
+        "instructions": "dependency-notes.md"
+      }
+    }
+  ],
+  "skills": [],
+  "network": [],
+  "credentials": [],
+  "lockfiles": []
+}

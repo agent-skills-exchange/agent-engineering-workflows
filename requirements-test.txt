@@ -1,0 +1,8 @@
+# NumPy 2.3.5: CPython 3.11–3.14 Linux x86_64 manylinux wheels only.
+# Artifact metadata: https://pypi.org/pypi/numpy/2.3.5/json
+# Hashes establish artifact identity, not advisory clearance or runtime support.
+numpy==2.3.5 \
+    --hash=sha256:8cba086a43d54ca804ce711b2a940b16e452807acebe7852ff327f1ecd49b0d4 \
+    --hash=sha256:0d8163f43acde9a73c2a33605353a4f1bc4798745a8b1d73183b28e5b435ae28 \
+    --hash=sha256:11e06aa0af8c0f05104d56450d6093ee639e15f24ecf62d417329d06e522e017 \
+    --hash=sha256:fffe29a1ef00883599d1dc2c51aa2e5d80afe49523c261a74933df395c15c520

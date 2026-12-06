@@ -1,0 +1,639 @@
+#!/usr/bin/env python3
+"""bp6 — agent-friendly Bus Pirate 5/6 terminal driver.
+
+Talks the VT100 CLI over CDC ACM with CR-only line endings, strips ANSI /
+statusbar noise, and prefers stable /dev/serial/by-id paths.
+
+Bundled source: skills/bus-pirate-lab/; read dependency-notes.md before use.
+"""
+from __future__ import annotations
+
+import argparse
+import glob
+import os
+import re
+import sys
+import time
+
+try:
+    import serial
+except ImportError:
+    print("bp6: pyserial required (pip/apt install pyserial)", file=sys.stderr)
+    sys.exit(2)
+
+ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[a-zA-Z]|\x1b\].*?\x07|\x1b.")
+CTRL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+STATUSBAR_RE = re.compile(
+    r"^(?:OFF|SDA|SCL|[A-Z0-9]{1,6})(?:\t+| {2,}).*(?:\d+\.\d+V|GND)\s*$"
+)
+DEFAULT_BY_ID = "/dev/serial/by-id/usb-Bus_Pirate_Bus_Pirate_6_*"
+BINMODE_BY_ID = "/dev/serial/by-id/usb-Bus_Pirate_Bus_Pirate_6_*-if02"
+DANGEROUS_PREFIXES = ("$", "~", "reboot")
+PASS_RE = re.compile(r"PASS\s*:\)", re.I)
+FAIL_RE = re.compile(r"\bFAIL(?:ED)?\b", re.I)
+
+
+def die(msg: str, code: int = 1) -> None:
+    print(f"bp6: {msg}", file=sys.stderr)
+    raise SystemExit(code)
+
+
+def _unglue_statusbar(line: str) -> str | None:
+    if STATUSBAR_RE.match(line.strip()):
+        return None
+    for marker in ("OFF\t", "OFF  ", "\tOFF\t"):
+        idx = line.find(marker)
+        if idx >= 0 and ("0.0V" in line[idx:] or "GND" in line[idx:] or "V" in line[idx:]):
+            head = line[:idx].rstrip()
+            return head if head else None
+    return line
+
+
+def strip_ansi(text: str) -> str:
+    text = ANSI_RE.sub("", text)
+    text = text.replace("\r", "")
+    text = CTRL_RE.sub("", text)
+    lines: list[str] = []
+    for line in text.split("\n"):
+        cleaned = _unglue_statusbar(line)
+        if cleaned is None:
+            continue
+        if lines and cleaned == lines[-1]:
+            continue
+        lines.append(cleaned)
+    return "\n".join(lines).strip() + ("\n" if text.endswith("\n") else "")
+
+
+def resolve_port(explicit: str | None) -> str:
+    if explicit:
+        if not os.path.exists(explicit):
+            die(f"port not found: {explicit}")
+        return explicit
+    env = os.environ.get("BP6_PORT")
+    if env:
+        if not os.path.exists(env):
+            die(f"BP6_PORT not found: {env}")
+        return env
+    matches = sorted(glob.glob(DEFAULT_BY_ID))
+    cli = [m for m in matches if "if00" in os.path.basename(m)]
+    pick = cli[0] if cli else (matches[0] if matches else None)
+    if pick:
+        return os.path.realpath(pick)
+    if os.path.exists("/dev/ttyACM0"):
+        return "/dev/ttyACM0"
+    die("no Bus Pirate found (expected by-id Bus_Pirate_6 or /dev/ttyACM0)")
+
+
+def resolve_binmode_port() -> str | None:
+    matches = sorted(glob.glob(BINMODE_BY_ID))
+    if matches:
+        return os.path.realpath(matches[0])
+    # Heuristic: CLI is ACM0 → binmode often ACM1 on same device
+    return None
+
+
+def extract_globals(argv: list[str]) -> tuple[dict, list[str]]:
+    """Allow --port/--settle/--allow-dangerous before or after the subcommand."""
+    g: dict = {"port": None, "settle": 0.9, "allow_dangerous": False}
+    rest: list[str] = []
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a in ("-p", "--port") and i + 1 < len(argv):
+            g["port"] = argv[i + 1]
+            i += 2
+            continue
+        if a.startswith("--port="):
+            g["port"] = a.split("=", 1)[1]
+            i += 1
+            continue
+        if a == "--settle" and i + 1 < len(argv):
+            g["settle"] = float(argv[i + 1])
+            i += 2
+            continue
+        if a.startswith("--settle="):
+            g["settle"] = float(a.split("=", 1)[1])
+            i += 1
+            continue
+        if a == "--allow-dangerous":
+            g["allow_dangerous"] = True
+            i += 1
+            continue
+        rest.append(a)
+        i += 1
+    return g, rest
+
+
+class BusPirate:
+    def __init__(self, port: str, baud: int = 115200, timeout: float = 0.2):
+        self.port = port
+        try:
+            self.ser = serial.Serial(port, baud, timeout=timeout, write_timeout=3)
+        except serial.SerialException as e:
+            die(f"open {port} failed: {e}")
+        time.sleep(0.15)
+        self.ser.reset_input_buffer()
+        self._interrupt()
+
+    def close(self) -> None:
+        try:
+            self.ser.close()
+        except Exception:
+            pass
+
+    def _drain(self, settle: float) -> bytes:
+        end = time.time() + settle
+        buf = b""
+        while time.time() < end:
+            chunk = self.ser.read(4096)
+            if chunk:
+                buf += chunk
+                end = time.time() + 0.12
+            else:
+                time.sleep(0.02)
+        return buf
+
+    def _interrupt(self) -> None:
+        self.ser.write(b"\x03\r")
+        self._drain(0.25)
+        self.ser.reset_input_buffer()
+
+    def cmd(self, command: str, settle: float = 0.9) -> str:
+        """Send one CLI line. Use CR only — CRLF breaks BP5/6 parsing."""
+        self.ser.reset_input_buffer()
+        self.ser.write(command.encode("utf-8", errors="replace") + b"\r")
+        self.ser.flush()
+        return strip_ansi(self._drain(settle).decode("utf-8", errors="replace"))
+
+    def read_until(
+        self,
+        patterns: list[re.Pattern[str]],
+        timeout: float,
+        also_print: bool = True,
+    ) -> tuple[str, re.Pattern[str] | None]:
+        deadline = time.time() + timeout
+        buf = b""
+        last_len = 0
+        matched: re.Pattern[str] | None = None
+        while time.time() < deadline:
+            chunk = self.ser.read(4096)
+            if chunk:
+                buf += chunk
+            text = strip_ansi(buf.decode("utf-8", errors="replace"))
+            if also_print and len(text) > last_len:
+                sys.stdout.write(text[last_len:])
+                sys.stdout.flush()
+                last_len = len(text)
+            for pat in patterns:
+                if pat.search(text):
+                    matched = pat
+                    return text, matched
+            if not chunk:
+                time.sleep(0.05)
+        return strip_ansi(buf.decode("utf-8", errors="replace")), None
+
+
+def ensure_safe_cmd(command: str, allow_dangerous: bool) -> None:
+    head = command.strip().split()[0] if command.strip() else ""
+    if head in DANGEROUS_PREFIXES and not allow_dangerous:
+        die(
+            f"refusing {head!r} without --allow-dangerous "
+            "(bootloader/self-test/reboot need a human on the button)"
+        )
+    if head == "W" and not allow_dangerous:
+        die(
+            "refusing power-enable W via cmd; use "
+            "`bp6 i2c-scan --power 3.3` or `--allow-dangerous`"
+        )
+
+
+def power_steps(power: float | None, current_ma: int, pullup: bool) -> list[str]:
+    steps: list[str] = []
+    if power is not None:
+        if not (0.8 <= power <= 5.0):
+            die("power must be 0.8–5.0 V")
+        steps.append(f"W {power:g} {current_ma}")
+    if pullup:
+        steps.append("P")
+    return steps
+
+
+def teardown_steps(power: float | None, pullup: bool, keep_mode: bool) -> list[str]:
+    if keep_mode:
+        return []
+    steps: list[str] = []
+    if pullup:
+        steps.append("p")
+    if power is not None:
+        steps.append("w")
+    steps.append("m hiz")
+    return steps
+
+
+def cmd_probe(bp: BusPirate) -> int:
+    print(f"port: {bp.port}")
+    binmode = resolve_binmode_port()
+    if binmode:
+        print(f"binmode: {binmode}")
+    print(bp.cmd("i", settle=1.2))
+    print(bp.cmd("v", settle=0.8))
+    return 0
+
+
+def cmd_volts(bp: BusPirate) -> int:
+    print(bp.cmd("v", settle=0.8))
+    return 0
+
+
+def cmd_hiz(bp: BusPirate) -> int:
+    print(bp.cmd("m hiz", settle=1.0))
+    return 0
+
+
+def cmd_raw(bp: BusPirate, commands: list[str], settle: float, allow_dangerous: bool) -> int:
+    for c in commands:
+        ensure_safe_cmd(c, allow_dangerous)
+        print(bp.cmd(c, settle=settle))
+    return 0
+
+
+def _config_nav(bp: BusPirate, steps: list[str]) -> None:
+    """Walk the `c` configuration menus; each step is one CR-terminated choice."""
+    print(bp.cmd("m hiz", settle=1.0))
+    for step in steps:
+        out = bp.cmd(step, settle=1.1)
+        print(out)
+        if "Invalid command" in out:
+            die(f"config nav failed at {step!r} — device left menus? re-run after bp6 hiz")
+
+
+def cmd_quiet(bp: BusPirate) -> int:
+    """Disable ANSI color + toolbar (persists in bpconfig)."""
+    # c → 2 → 1 (color Disable) → 3 → 1 (toolbar Disable) → x
+    _config_nav(bp, ["c", "2", "1", "3", "1", "x"])
+    print("bp6: ANSI color + toolbar disabled (saved to device config)", file=sys.stderr)
+    return 0
+
+
+def cmd_loud(bp: BusPirate) -> int:
+    """Restore ANSI full-color + toolbar for human terminals."""
+    # c → 2 → 2 (Full-Color) → 3 → 2 (toolbar Enable) → x
+    _config_nav(bp, ["c", "2", "2", "3", "2", "x"])
+    print("bp6: ANSI full-color + toolbar enabled (saved)", file=sys.stderr)
+    return 0
+
+
+def cmd_selftest(bp: BusPirate, timeout: float) -> int:
+    print(bp.cmd("m hiz", settle=1.0))
+    print(
+        "bp6: self-test starting — press the Bus Pirate button "
+        "(or Space in a human terminal to skip)",
+        file=sys.stderr,
+    )
+    bp.ser.reset_input_buffer()
+    bp.ser.write(b"~\r")
+    bp.ser.flush()
+    text, matched = bp.read_until([PASS_RE, FAIL_RE], timeout=timeout)
+    if not text.endswith("\n"):
+        print()
+    if matched is PASS_RE:
+        print("bp6: SELFTEST PASS", file=sys.stderr)
+        return 0
+    if matched is FAIL_RE:
+        print("bp6: SELFTEST FAIL", file=sys.stderr)
+        return 1
+    print("bp6: self-test timed out waiting for PASS/FAIL", file=sys.stderr)
+    return 2
+
+
+def cmd_i2c_scan(
+    bp: BusPirate,
+    speed: int,
+    power: float | None,
+    pullup: bool,
+    current_ma: int,
+    keep_mode: bool,
+) -> int:
+    steps = [f"m i2c -s {speed}"]
+    steps += power_steps(power, current_ma, pullup)
+    steps.append("scan")
+    steps += teardown_steps(power, pullup, keep_mode)
+    for c in steps:
+        settle = 2.2 if c == "scan" else 1.0
+        print(bp.cmd(c, settle=settle))
+    return 0
+
+
+def cmd_uart(
+    bp: BusPirate,
+    baud: int,
+    power: float | None,
+    pullup: bool,
+    current_ma: int,
+    keep_mode: bool,
+    bridge: bool,
+) -> int:
+    steps = [f"m uart -b {baud}"]
+    steps += power_steps(power, current_ma, pullup)
+    if bridge:
+        print(
+            "bp6: bridge is interactive (exit via BP button) — "
+            "not started from helper; use human tio/picocom after mode enter",
+            file=sys.stderr,
+        )
+    for c in steps:
+        print(bp.cmd(c, settle=1.0))
+    print(bp.cmd("i", settle=1.0))
+    if not keep_mode and not bridge:
+        for c in teardown_steps(power, pullup, False):
+            print(bp.cmd(c, settle=1.0))
+    elif keep_mode:
+        print("bp6: left in UART mode (--keep-mode)", file=sys.stderr)
+    return 0
+
+
+def cmd_spi(
+    bp: BusPirate,
+    speed: int,
+    power: float | None,
+    pullup: bool,
+    current_ma: int,
+    keep_mode: bool,
+) -> int:
+    steps = [f"m spi -s {speed}"]
+    steps += power_steps(power, current_ma, pullup)
+    for c in steps:
+        print(bp.cmd(c, settle=1.0))
+    print(bp.cmd("i", settle=1.0))
+    if not keep_mode:
+        for c in teardown_steps(power, pullup, False):
+            print(bp.cmd(c, settle=1.0))
+    else:
+        print("bp6: left in SPI mode (--keep-mode)", file=sys.stderr)
+    return 0
+
+
+BINMODE_ALIASES = {
+    "sump": 1,
+    "bpio2": 2,
+    "swio": 3,
+    "follow": 4,
+    "follow-along": 4,
+    "legacy": 5,
+    "irman": 6,
+    "air": 7,
+}
+
+
+def cmd_binmode_set(bp: BusPirate, mode: str, save: bool) -> int:
+    """Select active binmode; answer Save setting? when prompted."""
+    key = mode.strip().lower()
+    if key.isdigit():
+        num = int(key)
+    elif key in BINMODE_ALIASES:
+        num = BINMODE_ALIASES[key]
+    else:
+        die(
+            f"unknown binmode {mode!r}; use sump|follow|bpio2|swio|legacy|irman|air "
+            f"or 1-7"
+        )
+    print(bp.cmd("m hiz", settle=0.8))
+    out = bp.cmd(f"binmode {num}", settle=1.2)
+    print(out)
+    if "Save setting" in out or "y/n" in out.lower():
+        ans = "y" if save else "n"
+        print(bp.cmd(ans, settle=1.0))
+    # Follow-along prints extra LA speed lines after save.
+    print(bp.cmd("i", settle=1.2))
+    bport = resolve_binmode_port()
+    if bport:
+        print(f"bp6: binmode ACM: {bport}", file=sys.stderr)
+    if num == 1:
+        print(
+            "bp6: SUMP ready — PulseView driver 'ols' → serial → this binmode port",
+            file=sys.stderr,
+        )
+    elif num == 4:
+        print(
+            "bp6: follow-along selected — use `bp6 logic start` "
+            "(do not also run SUMP on the shared buffer)",
+            file=sys.stderr,
+        )
+    return 0
+
+
+def cmd_logic(bp: BusPirate, action: str, frequency: int | None, oversample: int | None) -> int:
+    """CLI logic analyzer control (works with follow-along; buffer shared with SUMP)."""
+    act = (action or "info").strip().lower()
+    if act == "nav":
+        die("logic nav is interactive (arrow keys); use a human terminal")
+    parts: list[str] = ["logic"]
+    if act == "info":
+        parts.append("-i")
+    elif act in ("start", "stop", "show", "hide"):
+        parts.append(act)
+    else:
+        die(f"logic action must be start|stop|show|hide|info, got {action!r}")
+    if oversample is not None:
+        parts.append(f"-o {oversample}")
+    if frequency is not None:
+        parts.append(f"-f {frequency}")
+    # Firmware treats `logic -i -o N -f F` as configure+info; bare `-i` may only show help.
+    print(bp.cmd(" ".join(parts), settle=1.2))
+    return 0
+
+
+def cmd_la_sump_hint() -> int:
+    """Print PulseView/SUMP connect recipe (no device IO beyond port resolve)."""
+    bport = resolve_binmode_port() or "(plug BP6; expect …-if02)"
+    print(
+        f"""BP6 SUMP → PulseView / sigrok
+  1. bp6 hiz
+  2. bp6 binmode sump          # inspect actual unit configuration
+  3. Host client on BINMODE port only (not CLI):
+       {bport}
+  4. PulseView: Openbench Logic Sniffer & SUMP compatibles (ols)
+       → Serial Port → scan
+  5. Or: sigrok-cli -d ols:conn={bport} --show
+       sigrok-cli -d ols:conn={bport} --samples 4096 -o /tmp/bp6-la.sr
+
+Notes:
+  - CLI (if00) stays usable for bus ops while SUMP captures on if02.
+  - SUMP and follow-along share the capture buffer — never both.
+  - BP6 can sample buffered IO; prefer HiZ when LA-only.
+  - Docs: https://docs.buspirate.com/docs/logic-analyzer/pulseview-sump/
+"""
+    )
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(
+        prog="bp6",
+        description="Drive Bus Pirate 5/6 CLI from the agent (CR-only, ANSI-stripped).",
+    )
+    # Globals also accepted after the subcommand via extract_globals().
+    p.add_argument("-p", "--port", help=argparse.SUPPRESS)
+    p.add_argument("--settle", type=float, default=0.9, help=argparse.SUPPRESS)
+    p.add_argument("--allow-dangerous", action="store_true", help=argparse.SUPPRESS)
+    sub = p.add_subparsers(dest="op", required=True)
+
+    sub.add_parser("probe", help="Resolve port + info + voltages")
+    sub.add_parser("info", help="Run i (version/status)")
+    sub.add_parser("volts", help="Run v (pin voltages)")
+    sub.add_parser("hiz", help="Return to HiZ (safe)")
+    sub.add_parser("port", help="Print resolved CLI port and exit")
+    sub.add_parser("binmode-port", help="Print SUMP/binmode ACM path if present")
+    sub.add_parser("la-sump", help="Print PulseView/SUMP connect recipe + binmode port")
+    sub.add_parser("quiet", help="Disable ANSI color + toolbar (persist)")
+    sub.add_parser("loud", help="Enable ANSI full-color + toolbar (persist)")
+
+    bm = sub.add_parser("binmode", help="Select binmode: sump|follow|… (saves by default)")
+    bm.add_argument(
+        "mode",
+        help="sump|follow|bpio2|swio|legacy|irman|air or 1-7",
+    )
+    bm.add_argument(
+        "--no-save",
+        action="store_true",
+        help="Answer n to Save setting?",
+    )
+
+    lg = sub.add_parser("logic", help="CLI logic analyzer: start|stop|show|hide|info")
+    lg.add_argument(
+        "action",
+        nargs="?",
+        default="info",
+        help="start|stop|show|hide|info (default info)",
+    )
+    lg.add_argument("-f", "--frequency", type=int, default=None, help="Sample frequency Hz")
+    lg.add_argument("-o", "--oversample", type=int, default=None, help="Oversample multiplier")
+
+    st = sub.add_parser("selftest", help="HiZ self-test; wait for button + PASS/FAIL")
+    st.add_argument("--timeout", type=float, default=120, help="Seconds to wait (default 120)")
+
+    c = sub.add_parser("cmd", help="Send one or more CLI commands")
+    c.add_argument("commands", nargs="+", help="CLI lines (quote if spaces)")
+
+    s = sub.add_parser("i2c-scan", help="Enter I2C, optional PSU/pullups, scan, HiZ")
+    s.add_argument("--speed", type=int, default=400, help="I2C kHz (default 400)")
+    s.add_argument("--power", type=float, default=None, metavar="VOLTS")
+    s.add_argument("--current", type=int, default=50, help="PSU current limit mA")
+    s.add_argument("--pullup", action="store_true")
+    s.add_argument("--keep-mode", action="store_true")
+
+    u = sub.add_parser("uart", help="Enter UART mode (flags); optional park/keep")
+    u.add_argument("--baud", type=int, default=115200)
+    u.add_argument("--power", type=float, default=None, metavar="VOLTS")
+    u.add_argument("--current", type=int, default=50)
+    u.add_argument("--pullup", action="store_true")
+    u.add_argument("--keep-mode", action="store_true", help="Stay in UART after setup")
+    u.add_argument(
+        "--bridge",
+        action="store_true",
+        help="Remind that bridge needs a human terminal (not auto-started)",
+    )
+
+    sp = sub.add_parser("spi", help="Enter SPI mode (flags); optional park/keep")
+    sp.add_argument(
+        "--speed",
+        type=int,
+        default=100000,
+        help="SPI Hz (default 100000; verify actual firmware/device maximum)",
+    )
+    sp.add_argument("--power", type=float, default=None, metavar="VOLTS")
+    sp.add_argument("--current", type=int, default=50)
+    sp.add_argument("--pullup", action="store_true")
+    sp.add_argument("--keep-mode", action="store_true")
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    raw = list(sys.argv[1:] if argv is None else argv)
+    globals_, rest = extract_globals(raw)
+    args = build_parser().parse_args(rest)
+    # Globals win over argparse defaults when provided anywhere.
+    if globals_["port"] is not None:
+        args.port = globals_["port"]
+    elif not hasattr(args, "port"):
+        args.port = None
+    args.settle = globals_["settle"]
+    args.allow_dangerous = globals_["allow_dangerous"]
+
+    port = resolve_port(getattr(args, "port", None))
+    if args.op == "port":
+        print(port)
+        return 0
+    if args.op == "binmode-port":
+        b = resolve_binmode_port()
+        if not b:
+            die("binmode port not found (expected …-if02)")
+        print(b)
+        return 0
+    if args.op == "la-sump":
+        return cmd_la_sump_hint()
+
+    bp = BusPirate(port)
+    try:
+        if args.op == "probe":
+            return cmd_probe(bp)
+        if args.op == "info":
+            print(bp.cmd("i", settle=1.2))
+            return 0
+        if args.op == "volts":
+            return cmd_volts(bp)
+        if args.op == "hiz":
+            return cmd_hiz(bp)
+        if args.op == "quiet":
+            return cmd_quiet(bp)
+        if args.op == "loud":
+            return cmd_loud(bp)
+        if args.op == "binmode":
+            return cmd_binmode_set(bp, args.mode, save=not args.no_save)
+        if args.op == "logic":
+            return cmd_logic(
+                bp,
+                action=args.action,
+                frequency=args.frequency,
+                oversample=args.oversample,
+            )
+        if args.op == "selftest":
+            return cmd_selftest(bp, timeout=args.timeout)
+        if args.op == "cmd":
+            return cmd_raw(bp, args.commands, args.settle, args.allow_dangerous)
+        if args.op == "i2c-scan":
+            return cmd_i2c_scan(
+                bp,
+                speed=args.speed,
+                power=args.power,
+                pullup=args.pullup,
+                current_ma=args.current,
+                keep_mode=args.keep_mode,
+            )
+        if args.op == "uart":
+            return cmd_uart(
+                bp,
+                baud=args.baud,
+                power=args.power,
+                pullup=args.pullup,
+                current_ma=args.current,
+                keep_mode=args.keep_mode,
+                bridge=args.bridge,
+            )
+        if args.op == "spi":
+            return cmd_spi(
+                bp,
+                speed=args.speed,
+                power=args.power,
+                pullup=args.pullup,
+                current_ma=args.current,
+                keep_mode=args.keep_mode,
+            )
+        die(f"unknown op {args.op}")
+    finally:
+        bp.close()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

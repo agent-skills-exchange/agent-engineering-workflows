@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "features": ["guidance", "serial-helper", "logic-capture"],
+  "platforms": [{"id": "linux-lab", "os": "linux", "distribution": "any",
+    "version": {"scheme": "none", "constraint": ""}, "architectures": ["any"],
+    "applies_to": ["guidance", "serial-helper", "logic-capture"],
+    "support": {"status": "declared", "evidence": []}}],
+  "hosts": [{"id": "qualified-private-bus-pirate-lab",
+    "version": {"scheme": "none", "constraint": ""}, "required": true,
+    "applies_to": ["serial-helper", "logic-capture"],
+    "support": {"status": "declared", "evidence": []}}],
+  "software": [
+    {"id": "python3", "kind": "tool", "version": {"scheme": "none", "constraint": ""},
+     "required": true, "applies_to": ["serial-helper"], "platforms": ["linux-lab"],
+     "installation": {"method": "preinstalled", "package": "python3",
+      "source": "https://www.python.org/", "instructions": "dependency-notes.md"}},
+    {"id": "pyserial", "kind": "tool", "version": {"scheme": "none", "constraint": ""},
+     "required": true, "applies_to": ["serial-helper"], "platforms": ["linux-lab"],
+     "installation": {"method": "preinstalled", "package": "python3-serial",
+      "source": "https://pyserial.readthedocs.io/", "instructions": "dependency-notes.md"}},
+    {"id": "sigrok-cli", "kind": "tool", "version": {"scheme": "none", "constraint": ""},
+     "required": false, "applies_to": ["logic-capture"], "platforms": ["linux-lab"],
+     "installation": {"method": "preinstalled", "package": "sigrok-cli",
+      "source": "https://sigrok.org/", "instructions": "dependency-notes.md"}},
+    {"id": "pulseview", "kind": "tool", "version": {"scheme": "none", "constraint": ""},
+     "required": false, "applies_to": ["logic-capture"], "platforms": ["linux-lab"],
+     "installation": {"method": "preinstalled", "package": "pulseview",
+      "source": "https://sigrok.org/wiki/PulseView", "instructions": "dependency-notes.md"}}
+  ],
+  "skills": [], "network": [], "credentials": [], "lockfiles": []
+}

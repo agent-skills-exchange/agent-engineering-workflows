@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "features": [
+    "guidance",
+    "android-build"
+  ],
+  "platforms": [
+    {
+      "id": "linux-lab",
+      "os": "linux",
+      "distribution": "any",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "architectures": [
+        "any"
+      ],
+      "applies_to": [
+        "guidance",
+        "android-build"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "hosts": [
+    {
+      "id": "qualified-project-build-environment",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "android-build"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "software": [
+    {
+      "id": "git",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "android-build"
+      ],
+      "platforms": [
+        "linux-lab"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "git",
+        "source": "https://git-scm.com/",
+        "instructions": "dependency-notes.md"
+      }
+    },
+    {
+      "id": "repo",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "android-build"
+      ],
+      "platforms": [
+        "linux-lab"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "repo",
+        "source": "https://gerrit.googlesource.com/git-repo/",
+        "instructions": "dependency-notes.md"
+      }
+    },
+    {
+      "id": "bash",
+      "kind": "tool",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "android-build"
+      ],
+      "platforms": [
+        "linux-lab"
+      ],
+      "installation": {
+        "method": "preinstalled",
+        "package": "bash",
+        "source": "https://www.gnu.org/software/bash/",
+        "instructions": "dependency-notes.md"
+      }
+    }
+  ],
+  "skills": [],
+  "network": [],
+  "credentials": [],
+  "lockfiles": []
+}

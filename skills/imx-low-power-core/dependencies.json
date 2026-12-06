@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "features": [
+    "guidance",
+    "remoteproc-workflow"
+  ],
+  "platforms": [
+    {
+      "id": "instruction-only",
+      "os": "any",
+      "distribution": "any",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "architectures": [
+        "any"
+      ],
+      "applies_to": [
+        "guidance",
+        "remoteproc-workflow"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "hosts": [
+    {
+      "id": "qualified-project-low-power-core-bsp",
+      "version": {
+        "scheme": "none",
+        "constraint": ""
+      },
+      "required": true,
+      "applies_to": [
+        "remoteproc-workflow"
+      ],
+      "support": {
+        "status": "declared",
+        "evidence": []
+      }
+    }
+  ],
+  "software": [],
+  "skills": [],
+  "network": [],
+  "credentials": [],
+  "lockfiles": []
+}

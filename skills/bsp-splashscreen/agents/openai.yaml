@@ -1,0 +1,4 @@
+interface:
+  display_name: "BSP Splashscreen"
+  short_description: "Seamless U-Boot to Linux boot visuals"
+  default_prompt: "Use $bsp-splashscreen to design and verify a seamless embedded Linux boot animation."
